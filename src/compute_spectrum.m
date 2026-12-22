@@ -1,38 +1,28 @@
 function S = compute_spectrum(x, fs)
-% COMPUTE_SPECTRUM  Core DSP engine for the Voice Spectrum Analyzer.
-%   S = compute_spectrum(x, fs)
-%   x  : recorded signal (vector of samples)
-%   fs : sampling frequency in Hz
-%
-%   Returns a struct S with fields:
-%     S.t         time vector in seconds
-%     S.x         signal as a column vector
-%     S.f         centered frequency axis in Hz
-%     S.X         centered complex spectrum (scaled by 1/N)
-%     S.amplitude |X|  (a sinusoid of amplitude A shows A/2 at +/-f0)
-%     S.phase     angle(X) in radians (set to 0 where amplitude is negligible)
-%     S.energy    |Xraw|^2 / N   (Parseval: sum(energy) = sum(x.^2))
+% Task 2: DSP and frequency math engine
+% Input : x  = recorded samples, fs = sampling frequency (Hz)
+% Output: S  = one package (struct) holding everything the graphs need
 
-  x = x(:);                       % force a column vector
-  N = length(x);                  % number of samples
+x = x(:);                 % make x a column vector
+N = length(x);            % number of samples (Lab 1: length)
 
-  % 1) Time vector: t = n / fs
-  n = (0:N-1)';
-  t = n / fs;
+% 1) time vector: sample n happens at t = n/fs
+n = (0:N-1)';
+t = n/fs;
 
-  % 2) FFT, then fftshift so 0 Hz is in the middle
-  Xraw = fftshift(fft(x));
+% 2) Fourier transform (Lab 9: fft and fftshift)
+Xraw = fftshift(fft(x));  % fftshift puts f = 0 in the middle
 
-  % 3) Frequency axis in Hz (works for even and odd N)
-  f = (-floor(N/2) : ceil(N/2)-1)' * (fs / N);
+% 3) frequency axis in Hz: bin spacing is fs/N
+f = (-floor(N/2):ceil(N/2)-1)' * (fs/N);
 
-  % 4) Amplitude, phase, energy
-  X         = Xraw / N;
-  amplitude = abs(X);
-  phase     = angle(X);
-  phase(amplitude < 1e-6 * max(amplitude)) = 0;  % avoid noisy phase on empty bins
-  energy    = abs(Xraw).^2 / N;
+% 4) amplitude, phase, energy (Lab 2: abs and angle)
+X = Xraw/N;                       % scaled so a sine of amplitude A shows A/2
+amplitude = abs(X);
+phase     = angle(X);
+phase(amplitude < 1e-6*max(amplitude)) = 0;   % ignore phase of empty bins
+energy    = abs(Xraw).^2 / N;
 
-  S = struct('t', t, 'x', x, 'f', f, 'X', X, ...
-             'amplitude', amplitude, 'phase', phase, 'energy', energy);
+S.t = t;  S.x = x;  S.f = f;  S.X = X;
+S.amplitude = amplitude;  S.phase = phase;  S.energy = energy;
 end
